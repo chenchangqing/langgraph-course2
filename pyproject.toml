@@ -8,8 +8,10 @@ dependencies = [
     "black>=26.12.0",
     "isort>=9.0.2",
     "langchain>=1.5.2",
+    "langchain-community>=0.4.2",
     "langchain-openai>=1.8.8",
     "langchain-tavily>=0.2.18",
     "langgraph>=1.2.25",
+    "pyjwt>=2.15.1",
     "python-dotenv>=1.2.4",
 ]
