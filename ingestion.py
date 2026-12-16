@@ -35,6 +35,9 @@ docs = [
     for url in urls
 ]
 docs_list = [item for sublist in docs for item in sublist]
+for doc in docs_list:
+    source = doc.metadata.get("url") or doc.metadata.get("source")
+    doc.metadata = {"source": source} if source else {}
 
 text_splitter = RecursiveCharacterTextSplitter.from_tiktoken_encoder(
     chunk_size=250, chunk_overlap=0
