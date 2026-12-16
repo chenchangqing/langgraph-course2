@@ -8,6 +8,9 @@ def generate(state: GraphState) -> Dict[str, Any]:
     print("---GENERATE---")
     question = state["question"]
     documents = state["documents"]
+    # Document metadata from Unstructured (especially orig_elements) is huge.
+    # The model only needs the text.
+    context = "\n\n".join(doc.page_content for doc in documents)
 
-    generation = generation_chain.invoke({"context": documents, "question": question})
+    generation = generation_chain.invoke({"context": context, "question": question})
     return {"documents": documents, "question": question, "generation": generation}

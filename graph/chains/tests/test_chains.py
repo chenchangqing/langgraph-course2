@@ -32,5 +32,6 @@ def test_retrival_grader_answer_no() -> None:
 def test_generation_chain() -> None:
     question = "agent memory"
     docs = retriever.invoke(question)
-    generation = generation_chain.invoke({"context": docs, "question": question})
+    context = "\n\n".join(doc.page_content for doc in docs)
+    generation = generation_chain.invoke({"context": context, "question": question})
     print(generation)
