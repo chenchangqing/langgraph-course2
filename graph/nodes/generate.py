@@ -13,4 +13,10 @@ def generate(state: GraphState) -> Dict[str, Any]:
     context = "\n\n".join(doc.page_content for doc in documents)
 
     generation = generation_chain.invoke({"context": context, "question": question})
-    return {"documents": documents, "question": question, "generation": generation}
+    attempts = state.get("generation_attempts", 0) + 1
+    return {
+        "documents": documents,
+        "question": question,
+        "generation": generation,
+        "generation_attempts": attempts,
+    }

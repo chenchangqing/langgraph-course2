@@ -10,10 +10,10 @@ llm = ChatZhipuAI(model="glm-4-flash", temperature=0.01)
 
 
 class GradeHallucinations(BaseModel):
-    """Binary score for hallucination present in generation answer."""
+    """Whether the answer is grounded in the retrieved facts."""
 
     binary_score: bool = Field(
-        description="Answer is grounded in the facts, 'yes' or 'no'"
+        description="True when the answer is grounded in the facts, otherwise False"
     )
 
 
@@ -56,3 +56,17 @@ def _grade_with_retry(inputs: dict) -> GradeHallucinations:
 
 
 hallucination_grader = RunnableLambda(_grade_with_retry)
+
+
+def grade_generation(documents: list[str], generation: str) -> GradeHallucinations:
+    """glm-4-flash marks a supported answer as ungrounded once several
+    documents are concatenated. Grade one document at a time and accept
+    the answer when any document supports it.
+    """
+    for document in documents:
+        score = hallucination_grader.invoke(
+            {"documents": document, "generation": generation}
+        )
+        if score.binary_score:
+            return score
+    return GradeHallucinations(binary_score=False)

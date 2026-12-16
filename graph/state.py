@@ -1,4 +1,4 @@
-from typing import List, TypedDict
+from typing import List, NotRequired, TypedDict
 
 
 class GraphState(TypedDict):
@@ -16,3 +16,4 @@ class GraphState(TypedDict):
     generation: str
     web_search: bool
     documents: List[str]
+    generation_attempts: NotRequired[int]
