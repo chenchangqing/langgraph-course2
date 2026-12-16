@@ -39,17 +39,33 @@ docs_list = [item for sublist in docs for item in sublist]
 text_splitter = RecursiveCharacterTextSplitter.from_tiktoken_encoder(
     chunk_size=250, chunk_overlap=0
 )
-doc_splits = text_splitter.split_documents(docs_list)
+doc_splits = [
+    doc
+    for doc in text_splitter.split_documents(docs_list)
+    if len(doc.page_content.strip()) >= 100
+]
 
-# vectorstore = Chroma.from_documents(
-#     documents=doc_splits,
-#     collection_name="rag-chroma",
-#     embedding=embeddings,
-#     persist_directory="./.chroma",
-# )
+def rebuild_vectorstore() -> Chroma:
+    """Replace rag-chroma. from_documents appends, so drop the collection first."""
+    existing = Chroma(
+        collection_name="rag-chroma",
+        persist_directory="./.chroma",
+        embedding_function=embeddings,
+    )
+    existing.delete_collection()
+    return Chroma.from_documents(
+        documents=doc_splits,
+        collection_name="rag-chroma",
+        embedding=embeddings,
+        persist_directory="./.chroma",
+    )
+
 
 retriever = Chroma(
     collection_name="rag-chroma",
     persist_directory="./.chroma",
     embedding_function=embeddings,
 ).as_retriever()
+
+if __name__ == "__main__":
+    rebuild_vectorstore()
